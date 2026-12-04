@@ -1,0 +1,19 @@
+[functions.classify-document]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/classify-document/index.ts"
+
+[functions.classify-video]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/classify-video/index.ts"
+
+[functions.fetch-video-title]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/fetch-video-title/index.ts"
+
+[functions.fetch-instagram-metadata]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/fetch-instagram-metadata/index.ts"

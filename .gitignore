@@ -21,3 +21,10 @@ supabase/.branches/
 # Operating system files
 .DS_Store
 Thumbs.db
+# Local backups and editor settings
+*.bak
+.vscode/
+.env
+.env.*
+!.env.example
+supabase/.temp/

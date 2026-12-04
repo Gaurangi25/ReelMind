@@ -114,3 +114,942 @@ body{background:#f8f5ee}
 
 /* Phase 10.3 — multi-folder controls */
 .folder-tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.save-folder-field{min-width:0;font-size:12px;font-weight:700;color:#293d59;margin-bottom:17px}.folder-select{margin-top:8px;border:1px solid #dcdedb;background:#fff;border-radius:8px}.folder-select summary{display:flex;justify-content:space-between;align-items:center;list-style:none;padding:12px;cursor:pointer;color:#213047}.folder-select summary::-webkit-details-marker{display:none}.folder-options,.folder-picker-list{max-height:240px;overflow:auto;padding:8px 12px}.folder-options label,.folder-picker-list label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:8px 0;margin:0;overflow-wrap:anywhere}.folder-options input[type=checkbox],.folder-picker-list input[type=checkbox]{width:16px;height:16px;flex-shrink:0;accent-color:#213d65}.folder-picker-list{border:1px solid #e5ddd1;border-radius:9px}.folder-picker-hint{font-size:12px;color:#647082}.visual-card .folder-hint svg{flex-shrink:0}@media(max-width:720px){.folder-tools button{font-size:12px;min-height:40px}.visual-card .card-actions{flex-direction:row}}
+
+
+
+/* ========================================
+   ReelMind — PDF Upload
+   ======================================== */
+
+.pdf-upload-modal {
+  width: min(100%, 620px);
+}
+
+.pdf-upload-description {
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin: 8px 0 0;
+}
+
+.pdf-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 165px;
+  padding: 24px 16px;
+  margin-bottom: 20px;
+  border: 1.5px dashed currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.pdf-dropzone:hover,
+.pdf-dropzone.dragging {
+  background: rgba(128, 128, 128, 0.09);
+}
+
+.pdf-dropzone strong {
+  font-size: 14px;
+}
+
+.pdf-dropzone span {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.pdf-dropzone small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.pdf-file-list {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 20px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pdf-file-list-heading {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+  margin-bottom: 3px;
+}
+
+.pdf-file-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 9px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+.pdf-file-icon {
+  width: 42px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(190, 80, 80, 0.12);
+  color: #c16d72;
+  border-radius: 8px;
+}
+
+.pdf-file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.pdf-file-details input {
+  padding: 7px 9px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: inherit;
+}
+
+.pdf-file-details small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.65;
+  margin-top: 5px;
+}
+
+.pdf-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.pdf-selected-folders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.pdf-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pdf-error svg {
+  flex-shrink: 0;
+}
+
+.pdf-upload-modal .save-progress {
+  margin-top: 15px;
+}
+
+.pdf-upload-modal .folder-options span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .pdf-upload-modal {
+    max-height: 94dvh;
+  }
+
+  .pdf-dropzone {
+    min-height: 140px;
+    padding: 18px 12px;
+  }
+
+  .pdf-file-entry {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .pdf-file-icon {
+    width: 34px;
+    height: 40px;
+  }
+
+  .pdf-file-details input {
+    font-size: 14px;
+  }
+}
+
+
+/* ReelMind — Add New Menu */
+.add-new-wrapper { position: relative; width: 100%; }
+.add-new-wrapper .new-btn { width: 100%; }
+.add-new-wrapper .new-btn > svg:last-child { margin-left: auto; }
+.add-new-menu { display: flex; flex-direction: column; gap: 4px; padding: 7px; margin-top: 8px; border: 1px solid rgba(128,128,128,.25); border-radius: 10px; }
+.add-new-menu button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 9px; border: none; border-radius: 7px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.add-new-menu button:hover { background: rgba(128,128,128,.12); }
+.add-new-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.add-new-menu button > svg { flex-shrink: 0; }
+.add-new-menu strong { display: block; font-size: 13px; font-weight: 600; }
+.add-new-menu small { display: block; margin-top: 4px; font-size: 10px; line-height: 1.5; opacity: .65; }
+.header-add-actions { display: flex; align-items: center; gap: 10px; }
+.header-add-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+@media (max-width: 720px) { .header-add-actions { display: none; } }
+
+
+/* ReelMind unified library */
+.pdf-type-switch {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+.pdf-type-switch button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:-2px;background:rgba(128,128,128,.15);}
+.pdf-card .pdf-cover {width:100%;border:0;cursor:pointer;background:rgba(180,85,85,.12);color:#c16d72;position:relative;}
+.pdf-title {font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;overflow-wrap:anywhere;}
+.pdf-viewer {width:min(1100px,96vw);height:90dvh;display:flex;flex-direction:column;gap:12px;}
+.pdf-viewer iframe {flex:1;min-height:0;width:100%;border:0;background:white;}
+.pdf-reader-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px;}
+.pdf-reader-actions button {display:inline-flex;align-items:center;gap:6px;}
+.pdf-folder-picker {display:grid;gap:12px;max-height:50vh;overflow:auto;}
+.pdf-folder-picker label {display:flex;align-items:center;gap:8px;}
+.pdf-folder-picker input {width:auto;}
+
+
+/* =========================================
+   PDF DOCUMENT THUMBNAILS
+   ========================================= */
+
+.pdf-cover.has-thumbnail {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface, #e9e9ed);
+}
+
+.pdf-cover .pdf-thumbnail-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 12px;
+  box-sizing: border-box;
+  transition: transform 0.25s ease;
+}
+
+.pdf-cover.has-thumbnail:hover .pdf-thumbnail-image {
+  transform: scale(1.035);
+}
+
+.pdf-cover .cover-platform,
+.pdf-cover .cover-open {
+  z-index: 2;
+}
+
+.pdf-card .video-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =========================================
+   REELMIND — PDF SMART ANALYSIS
+   Phase 5.5
+   ========================================= */
+
+.pdf-upload-modal {
+  width: min(100%, 680px);
+}
+
+/* Allow expanded AI suggestions to remain visible */
+
+.pdf-upload-modal .pdf-file-list {
+  max-height: none;
+  overflow: visible;
+  gap: 16px;
+}
+
+.pdf-upload-modal .pdf-file-list > div:not(.pdf-file-list-heading) {
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.pdf-upload-modal .pdf-file-entry {
+  border: 0;
+  border-radius: 0;
+  padding: 14px;
+  background: rgba(128, 128, 128, 0.04);
+}
+
+/* AI analysis panel */
+
+.pdf-upload-modal .pdf-ai-panel {
+  padding: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+  background: rgba(128, 128, 128, 0.025);
+  min-width: 0;
+}
+
+.pdf-ai-panel .pdf-ai-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.pdf-ai-heading svg {
+  flex-shrink: 0;
+}
+
+/* Consent */
+
+.pdf-upload-modal .pdf-ai-consent {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  margin: 0 0 12px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.045);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.65;
+  cursor: pointer;
+}
+
+.pdf-upload-modal .pdf-ai-consent input[type="checkbox"] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  accent-color: #213d65;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* Analyze button */
+
+.pdf-upload-modal .pdf-ai-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.18s ease;
+}
+
+.pdf-ai-button:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+.pdf-ai-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Analysis results */
+
+.pdf-ai-results {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.pdf-ai-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdf-ai-results-header strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pdf-ai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(76, 140, 95, 0.12);
+  color: #47845b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Editable metadata fields */
+
+.pdf-upload-modal .pdf-ai-results label {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.pdf-upload-modal .pdf-ai-results input,
+.pdf-upload-modal .pdf-ai-results select,
+.pdf-upload-modal .pdf-ai-results textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.pdf-ai-results textarea {
+  min-height: 90px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* AI feedback */
+
+.pdf-ai-review,
+.pdf-ai-ready {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.pdf-ai-review {
+  color: #a16b32;
+  background: rgba(190, 140, 65, 0.11);
+  border: 1px solid rgba(190, 140, 65, 0.2);
+}
+
+.pdf-ai-ready {
+  background: rgba(76, 140, 95, 0.09);
+  color: inherit;
+}
+
+.pdf-ai-review svg,
+.pdf-ai-ready svg {
+  flex-shrink: 0;
+}
+
+/* Folder suggestions */
+
+.pdf-ai-folder-suggestions {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.pdf-ai-folder-suggestions strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.pdf-ai-folder-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdf-ai-folder-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.09);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.pdf-ai-folder-suggestions p {
+  margin: 9px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+/* Discard suggestions */
+
+.pdf-ai-discard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  font-size: 11px;
+}
+
+.pdf-ai-discard:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Analysis loading */
+
+.pdf-ai-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border: 2px solid rgba(128, 128, 128, 0.3);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: save-spin 0.8s linear infinite;
+}
+
+/* Shared manual metadata */
+
+.pdf-manual-heading {
+  margin: 8px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.pdf-manual-heading strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.pdf-manual-heading p {
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+  opacity: 0.7;
+}
+
+/* Mobile */
+
+@media (max-width: 720px) {
+  .pdf-upload-modal {
+    width: 100%;
+  }
+
+  .pdf-upload-modal .pdf-ai-panel {
+    padding: 12px;
+  }
+
+  .pdf-upload-modal .pdf-file-entry {
+    padding: 10px;
+  }
+
+  .pdf-ai-results {
+    gap: 10px;
+  }
+
+  .pdf-upload-modal .pdf-ai-button {
+    min-height: 44px;
+  }
+
+  .pdf-upload-modal .pdf-ai-results input,
+  .pdf-upload-modal .pdf-ai-results select,
+  .pdf-upload-modal .pdf-ai-results textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-ai-spinner {
+    animation: none;
+  }
+}
+
+/* =========================================
+   REELMIND — PDF CARD AI METADATA
+   Phase 5.6
+   ========================================= */
+
+/* Document subject */
+
+.pdf-card .pdf-card-subject {
+  margin: 10px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: inherit;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+/* AI analysis status */
+
+.pdf-card-ai-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 9px 0;
+}
+
+.pdf-card-analyzed,
+.pdf-card-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pdf-card-analyzed {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.pdf-card-review {
+  color: #b98748;
+}
+
+/* Collapsible AI summary */
+
+.pdf-card-summary {
+  margin: 12px 0;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.035);
+  overflow: hidden;
+}
+
+.pdf-card-summary summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  color: inherit;
+  transition: background 0.18s ease;
+}
+
+.pdf-card-summary summary::-webkit-details-marker {
+  display: none;
+}
+
+.pdf-card-summary summary:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.pdf-card-summary summary svg {
+  flex-shrink: 0;
+}
+
+.pdf-card-summary summary span {
+  flex: 1;
+}
+
+.pdf-summary-chevron {
+  transition: transform 0.2s ease;
+}
+
+.pdf-card-summary[open] .pdf-summary-chevron {
+  transform: rotate(180deg);
+}
+
+.pdf-summary-content {
+  padding: 0 12px 12px;
+}
+
+.pdf-card .pdf-summary-content p {
+  margin: 0 0 9px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: inherit;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.pdf-summary-content small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  opacity: 0.6;
+}
+
+/* Keep metadata compact */
+
+.pdf-card .tags:empty {
+  display: none;
+}
+
+.pdf-card .mini-tags {
+  margin-top: 10px;
+}
+
+/* Mobile */
+
+@media (max-width: 720px) {
+  .pdf-card-summary summary {
+    padding: 12px 10px;
+  }
+
+  .pdf-summary-content {
+    padding: 0 10px 10px;
+  }
+
+  .pdf-card .pdf-summary-content p {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-summary-chevron {
+    transition: none;
+  }
+}
+
+
+/* PDF upload compact controls */
+.pdf-upload-modal .pdf-dropzone-compact {min-height: 0; padding: 12px; gap: 6px;}
+.pdf-upload-modal .pdf-dropzone-compact > span,.pdf-upload-modal .pdf-dropzone-compact > small {display:none;}
+.pdf-upload-modal .pdf-ai-toggle {width:100%; display:flex; align-items:center; gap:8px; text-align:left; background:transparent; border:0; color:inherit; cursor:pointer; padding:8px 0;}
+.pdf-upload-modal .pdf-ai-toggle > svg:last-child {margin-left:auto;}
+.pdf-upload-modal .pdf-ai-toggle[aria-expanded=true] > svg:last-child {transform:rotate(180deg);}
+.pdf-upload-modal .pdf-folder-heading {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.pdf-upload-modal .pdf-inline-folder {display:grid; gap:10px; padding:12px; border:1px solid rgba(128,128,128,.3); border-radius:10px;}
+.pdf-upload-modal button.pdf-ai-folder-tag {cursor:pointer; color:inherit;}
+.pdf-upload-modal button.pdf-ai-folder-tag[aria-pressed=true] {outline:2px solid currentColor; outline-offset:-2px;}
+
+
+
+/* ReelMind — nested folder navigation */
+.folder-navigation { margin-top: 5px; }
+.folder-tree-row { display:flex; align-items:center; min-width:0; position:relative; padding-left:calc(var(--folder-depth, 0) * 13px); margin-top:3px; border-radius:8px; }
+.folder-tree-row.is-child::before { content:""; position:absolute; left:calc((var(--folder-depth) - 1) * 13px + 8px); top:-4px; height:calc(50% + 4px); width:8px; border-left:1px solid currentColor; border-bottom:1px solid currentColor; opacity:.25; pointer-events:none; }
+.folder-tree-toggle,.folder-tree-spacer { width:23px; flex:0 0 23px; }
+.folder-tree-toggle { display:grid; place-items:center; border:0; background:transparent; color:inherit; padding:8px 0; border-radius:5px; }
+.folder-tree-toggle:hover { background:rgba(128,128,128,.15); }
+.folder-tree-row .folder-tree-link { flex:1; width:auto; min-width:0; margin:0; padding:10px 8px 10px 2px; gap:8px; }
+.folder-tree-link svg { flex-shrink:0; }
+.folder-tree-row.is-child .folder-tree-link { font-size:12px; }
+.folder-tree-row.is-selected { background:rgba(128,128,128,.09); }
+.folder-crumb { border:0; background:none; color:inherit; font:inherit; padding:0; cursor:pointer; }
+.folder-crumb:hover { text-decoration:underline; }
+.subfolder-section { margin:18px 0 22px; }
+.subfolder-heading { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.subfolder-heading > span:last-child { font-size:11px; opacity:.65; }
+.subfolder-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:12px; }
+.subfolder-grid .subfolder-card { text-align:left; padding:16px; min-width:0; gap:12px; border-radius:10px; }
+.subfolder-card > svg { flex-shrink:0; }
+.subfolder-card-info { display:flex; flex-direction:column; gap:5px; flex:1; min-width:0; }
+.subfolder-card-info strong { font-size:13px; overflow-wrap:anywhere; }
+.subfolder-card-info small { font-size:11px; font-weight:400; opacity:.75; }
+.subfolder-card:hover { filter:brightness(.96); }
+.folder-items-heading { margin:0 0 12px; }
+.folder-tree-toggle:focus-visible,.folder-tree-link:focus-visible,.subfolder-card:focus-visible,.folder-crumb:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+
+/* Unified library filters — theme-neutral additions */
+.library-sort{max-width:100%;min-width:0;padding:10px 12px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:transparent;color:inherit;font-size:12px;font-weight:600;color-scheme:inherit;}
+.library-filter-toggle{display:flex;align-items:center;gap:9px;width:100%;padding:12px 16px;background:transparent;border:0;color:inherit;text-align:left;font-size:13px;font-weight:700;}
+.library-filter-toggle svg:last-child{margin-left:auto;}.library-filter-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg);}.library-filter-toggle span{font-weight:400;opacity:.7;}
+.library-refine .browse-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end;gap:12px;}
+.library-refine .browse-filters label{min-width:0;}.library-refine .library-review-check{min-height:38px;margin:0;}.library-review-check input{width:16px;height:16px;accent-color:currentColor;}
+.library-filter-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 12px;font-size:12px;}.library-filter-footer span{opacity:.75;}
+@media(max-width:720px){.toolbar{flex-wrap:wrap;}.toolbar .search{flex:1 1 100%;}.library-sort{flex:1;}.library-refine .browse-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+/* Compact and uniform library cards */
+.cards.visual-grid {
+  align-items: stretch;
+  grid-auto-rows: auto;
+}
+
+.cards.visual-grid .visual-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.cards.visual-grid .video-cover {
+  width: 100%;
+  height: 150px;
+  aspect-ratio: auto;
+  flex-shrink: 0;
+}
+
+.cards.visual-grid .video-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.cards.visual-grid .visual-card h3 {
+  font-size: 14px;
+  line-height: 1.4;
+  height: 2.8em;
+  min-height: 2.8em;
+  margin: 6px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Hide detailed metadata from file cards */
+.pdf-card .pdf-card-summary,
+.pdf-card .pdf-card-subject,
+.pdf-card .pdf-card-ai-status,
+.pdf-card .mini-tags,
+.pdf-card .video-note {
+  display: none !important;
+}
+
+/* Compact category labels */
+.pdf-card .tags {
+  margin: 4px 0 8px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-height: 24px;
+}
+
+.pdf-card .tags .tag {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Align bottom actions */
+.cards.visual-grid .card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  flex-shrink: 0;
+}
+
+.cards.visual-grid .card-actions {
+  gap: 3px;
+}
+
+
+/* Larger library cards */
+
+.cards.visual-grid {
+  gap: 24px;
+}
+
+.cards.visual-grid .visual-card {
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cards.visual-grid .video-cover {
+  height: 240px;
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.cards.visual-grid .video-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.cards.visual-grid .video-body {
+  padding: 16px;
+}
+
+.cards.visual-grid .visual-card h3 {
+  font-size: 15px;
+  line-height: 1.5;
+  height: 3em;
+  min-height: 3em;
+}
+
+.cards.visual-grid .card-footer {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+/* Uniform library grid — final scoped overrides */
+.cards.visual-grid:not(.visual-list) { align-items: stretch !important; gap: 24px; }
+.cards.visual-grid:not(.visual-list) .visual-card {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  width: 100% !important; min-width: 0; height: 490px !important; min-height: 490px !important;
+  max-height: 490px !important; padding: 0 !important; gap: 0 !important; overflow: hidden;
+}
+.cards.visual-grid:not(.visual-list) .visual-card .video-cover {
+  position: relative; isolation: isolate; width: 100% !important; height: 240px !important;
+  min-height: 240px !important; max-height: 240px !important; flex: 0 0 240px !important;
+  aspect-ratio: auto !important; overflow: hidden; padding: 0;
+}
+.cards.visual-grid:not(.visual-list) .video-cover.instagram { background: #191b22; }
+.cards.visual-grid:not(.visual-list) .video-cover.instagram img.instagram-cover-backdrop {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover !important;
+  filter: blur(22px) brightness(.55) !important; transform: scale(1.15); z-index: 0;
+}
+.cards.visual-grid:not(.visual-list) .video-cover.instagram img.cover-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain !important;
+  object-position: center; z-index: 1; transform: none !important;
+}
+.video-cover img[hidden] { display: none !important; }
+.video-cover:has(.cover-image:not([hidden])) .cover-placeholder { visibility: hidden; }
+.video-cover:has(.cover-image[hidden]) .cover-placeholder { visibility: visible; }
+.video-cover:has(.cover-image[hidden]) .instagram-cover-backdrop { display: none; }
+.cards.visual-grid:not(.visual-list) .visual-card .video-body {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  flex: 1 1 0 !important; width: 100% !important; min-height: 0; padding: 12px 14px !important; overflow: hidden;
+}
+.cards.visual-grid:not(.visual-list) .video-meta { flex: 0 0 18px; white-space: nowrap; flex-wrap: nowrap; overflow: hidden; }
+.cards.visual-grid:not(.visual-list) .visual-card h3 { flex: 0 0 42px; height: 42px; min-height: 42px; font-size: 14px; line-height: 21px; margin: 6px 0; overflow: hidden; }
+.cards.visual-grid:not(.visual-list) .pdf-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cards.visual-grid:not(.visual-list) .visual-card .tags { flex-wrap: nowrap; overflow: hidden; min-height: 24px; flex-shrink: 0; margin: 3px 0; }
+.cards.visual-grid:not(.visual-list) .visual-card .tag { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cards.visual-grid:not(.visual-list) .visual-card .video-note { display: none; }
+.cards.visual-grid:not(.visual-list) .review-link { align-self: flex-start; padding: 3px 0; flex-shrink: 0; }
+.cards.visual-grid:not(.visual-list) .visual-card .card-footer { width: 100%; margin-top: auto !important; padding-top: 8px; flex-shrink: 0; }
+.cards.visual-grid:not(.visual-list) .card-actions { flex-shrink: 0; flex-direction: row; gap: 2px; }
+.cards.visual-grid:not(.visual-list) .card-actions button, .cards.visual-grid:not(.visual-list) .card-actions a { padding: 4px; }
+@media(max-width:720px) { .cards.visual-grid:not(.visual-list) { gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); } }
+
+/* Instagram full portrait thumbnail */
+
+.cards.visual-grid .video-cover.instagram {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cards.visual-grid .video-cover.instagram
+img.instagram-cover-backdrop {
+  object-fit: cover !important;
+  filter: blur(24px) brightness(0.55) !important;
+  transform: scale(1.15) !important;
+  z-index: 0 !important;
+}
+
+.cards.visual-grid .video-cover.instagram
+img.cover-image {
+  object-fit: contain !important;
+  object-position: center !important;
+  transform: none !important;
+  z-index: 1 !important;
+}

@@ -1,6 +1,4 @@
-// ReelMind Smart Categorization 3.0 — additive taxonomy.
-// Existing 10 category names and their subcategory names are retained.
-// This module is a proposal: do not replace the deployed Edge Function or frontend until synchronized.
+// ReelMind additive taxonomy: existing video categories retained; document subcategories added.
 export const taxonomyV3 = {
   "Entertainment & Pop Culture": [
     "Comedy & Memes",
@@ -37,7 +35,11 @@ export const taxonomyV3 = {
     "Daily Vlogs",
     "Aesthetic & Inspiration",
     "Personal Stories",
-    "Minimalism & Organization"
+    "Minimalism & Organization",
+    "Personal Records",
+    "Warranties",
+    "Insurance Documents",
+    "User Manuals"
   ],
   "Mindset & Spirituality": [
     "Motivation",
@@ -86,7 +88,11 @@ export const taxonomyV3 = {
     "Developer Tools",
     "Project Ideas & Builds",
     "System Design",
-    "Data Science & Analytics"
+    "Data Science & Analytics",
+    "Resumes & CVs",
+    "Offer Letters",
+    "Professional Certificates",
+    "Technical Documentation"
   ],
   "Food, Travel & Experiences": [
     "Recipes & Cooking",
@@ -114,7 +120,10 @@ export const taxonomyV3 = {
     "Mobility & Stretching",
     "Workout Routines",
     "Sports Highlights",
-    "Sleep & Recovery"
+    "Sleep & Recovery",
+    "Medical Reports",
+    "Prescriptions",
+    "Health Records"
   ],
   "Money & Business": [
     "Personal Finance",
@@ -127,7 +136,11 @@ export const taxonomyV3 = {
     "Budgeting & Saving",
     "Business Case Studies",
     "Economics",
-    "Freelancing"
+    "Freelancing",
+    "Payment Receipts",
+    "Bills & Invoices",
+    "Banking Documents",
+    "Tax Documents"
   ],
   "Creative & Hobbies": [
     "Art & Drawing",
@@ -163,7 +176,13 @@ export const taxonomyV3 = {
     "Engineering Concepts",
     "Mathematics",
     "Programming Practice",
-    "Study Motivation"
+    "Study Motivation",
+    "Lecture Notes",
+    "Assignments",
+    "Research Papers",
+    "Study Guides",
+    "Question Papers",
+    "Academic Records"
   ],
   "Culture & Traditions": [
     "Indian Festivals",
@@ -209,7 +228,12 @@ export const taxonomyV3 = {
     "Personal Organization",
     "Safety & Awareness",
     "Everyday Tutorials",
-    "Consumer Advice"
+    "Consumer Advice",
+    "Government Documents",
+    "Identity Documents",
+    "Application Forms",
+    "Legal Documents",
+    "Travel Documents"
   ],
   "Community & Society": [
     "Social Issues",

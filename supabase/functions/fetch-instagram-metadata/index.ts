@@ -1,9 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.49.0";
 import { secure } from "../_shared/security.ts";
 
 // 1. Allowed frontend origins
 const allowedOrigins = [
   "http://localhost:5173",
+  "http://127.0.0.1:5173",
   "https://reelmind-henna.vercel.app",
   "chrome-extension://aokpapdiediddnonkngcacfngkcfapll"
 ];
@@ -262,188 +264,155 @@ function selectBestThumbnail(
   return images[0].url;
 }
 
-// 9. Main Edge Function
+// 9. Provider fallback and cache
 export default {
   fetch: secure("fetch-instagram-metadata", 8192, async (req) => {
-      const origin = req.headers.get("origin");
+    const origin = req.headers.get("origin");
+    try {
+      const body = await req.json().catch(() => null);
+      const url = normalizeInstagramUrl(body?.url);
+      if (!url) return respond({error: "Invalid Instagram URL"}, 400, origin);
+      const opts = {auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
+      const dbUrl = Deno.env.get("SUPABASE_URL")!;
+      const token = req.headers.get("authorization")!.replace(/^Bearer /i, "");
+      const {data: auth,error: authError} = await createClient(dbUrl,Deno.env.get("SUPABASE_ANON_KEY")!,opts).auth.getUser(token);
+      if (authError || !auth.user) return respond({error:"Invalid session"},401,origin);
+      const db = createClient(dbUrl,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,opts);
+      const {data: cached,error: cacheError} = await db.from("reelmind_instagram_cache").select("metadata").eq("user_id",auth.user.id).eq("url",url).gt("expires_at",new Date().toISOString()).maybeSingle();
+      if (cacheError) return respond({error:"Metadata cache unavailable"},503,origin);
+      if (cached) return respond(cached.metadata,200,origin);
 
-      if (req.method === "OPTIONS") {
-        return new Response(null, {
-          status: 204,
-          headers: corsHeaders(origin),
-        });
+      let providerAttempted = false;
+
+      for (const provider of ["microlink", "igramapi", "opengraph"] as const) {
+        const key = provider === "igramapi" ? Deno.env.get("IGRAM_API_KEY") : Deno.env.get("OPENGRAPH_API_KEY");
+        if (provider !== "microlink" && !key) continue;
+        const {data: allowed,error: budgetError} = provider === "opengraph"
+          ? await db.rpc("reserve_instagram_credit")
+          : await db.rpc("reserve_provider_credit", {p_provider:provider,p_cost:1});
+        if (budgetError) {
+          console.error("Provider budget unavailable", provider);
+          continue;
+        }
+        if (allowed !== true) continue;
+        providerAttempted = true;
+        try {
+          let endpoint: URL;
+          const headers: Record<string,string> = {};
+          if (provider === "microlink") {
+            endpoint = new URL("https://api.microlink.io/");
+            endpoint.searchParams.set("url",url);
+          } else if (provider === "igramapi") {
+            endpoint = new URL("https://api.igramapi.com/v1/media");
+            endpoint.searchParams.set("url",url);
+            headers.Authorization = `Bearer ${key}`;
+          } else {
+            endpoint = new URL(`https://opengraph.io/api/1.1/site/${encodeURIComponent(url)}`);
+            endpoint.searchParams.set("app_id",key!);
+          }
+          const response = await fetch(endpoint,{headers,signal:AbortSignal.timeout(6000),redirect:"error"});
+          if (!response.ok) {
+            console.error("Metadata provider status",provider,response.status);
+            if (response.status === 429 && provider !== "opengraph") {
+              const retryAfter = response.headers.get("Retry-After")?.trim();
+              let cooldownMs = 30 * 60 * 1000;
+              if (retryAfter) {
+                if (/^\d+$/.test(retryAfter)) {
+                  const seconds = Number(retryAfter);
+                  if (Number.isFinite(seconds)) {
+                    cooldownMs = Math.max(60000, seconds * 1000);
+                  }
+                } else {
+                  const retryDate = Date.parse(retryAfter);
+                  if (Number.isFinite(retryDate)) {
+                    cooldownMs = Math.max(60000, retryDate - Date.now());
+                  }
+                }
+              }
+              const deadline = Date.now() + cooldownMs;
+              const cooldownUntil = new Date(
+                deadline <= 8640000000000000 ? deadline : Date.now() + 1800000
+              ).toISOString();
+              const { error: cooldownError } = await db
+                .from("reelmind_provider_budget")
+                .update({ cooldown_until: cooldownUntil })
+                .eq("provider", provider)
+                .or(`cooldown_until.is.null,cooldown_until.lt.${cooldownUntil}`);
+              if (cooldownError) {
+                console.error("Failed to set provider cooldown", provider);
+              } else {
+                console.log("Provider cooldown recorded", provider, cooldownUntil);
+              }
+              continue;
+            }
+
+            if (provider === "opengraph" && [401,403,402,429].includes(response.status)) await db.rpc("pause_instagram_provider");
+            if (provider !== "opengraph" && [401,402,403].includes(response.status)) await db.from("reelmind_provider_budget").update({enabled:false}).eq("provider",provider);
+            continue;
+          }
+          const data = await response.json();
+          let rawTitle = "", description = "", creator: string | null = null;
+          let candidates: unknown[] = [];
+          if (provider === "microlink") {
+            if (data.status !== "success") continue;
+            const m = data.data || {};
+            rawTitle = cleanText(m.title);
+            description = cleanText(m.description);
+            candidates = [m.image];
+          } else if (provider === "igramapi") {
+            const m = data.data || data;
+            description = cleanText(m.caption);
+            creator = cleanText(m.author?.username) || null;
+            candidates = [m.thumbnail];
+          } else {
+            const m = data.hybridGraph || {}, og = data.openGraph || {}, html = data.htmlInferred || {};
+            rawTitle = cleanText(m.title || og.title);
+            description = cleanText(m.description || og.description);
+            creator = cleanText(m.site_name || m.siteName || og.site_name).match(/^([A-Za-z0-9_.]+)\s+on Instagram/i)?.[1] || null;
+            candidates = [m.image,og.image,html.image,...[m,og,html].flatMap(x=>Array.isArray(x.images)?x.images:[])];
+          }
+          const unwrap = (s: string) => s.replace(/^(?:[\d,.]+[KMB]?\s+likes?,?\s*[\d,.]+[KMB]?\s+comments?\s*[-–:]\s*)?/i, "").replace(/^[\w.]+\s+on (?:Instagram|[A-Za-z]+ \d{1,2}, \d{4}):\s*/i, "").replace(/^["“]|["”]$/g, "").trim();
+          creator ||= (rawTitle || description).match(/([\w.]+)\s+on (?:Instagram|[A-Za-z]+ \d{1,2}, \d{4}):/i)?.[1] || null;
+          const usable = (s: string) => !!s && !/^(instagram|log in|sign up|login • instagram)$/i.test(s) && !/^(log in to instagram|create an account)/i.test(s);
+          const title = unwrap(rawTitle);
+          const desc = unwrap(description);
+          const caption = usable(desc) ? desc : usable(title) ? title : "";
+          if (!caption) continue;
+          const result = {success:true,platform:"instagram",url,title:(usable(title)?title:caption).slice(0,200),description:caption.slice(0,5000),creator,hashtags:[...new Set(caption.match(/#[\p{L}\p{N}_]+/gu)||[])].slice(0,30),thumbnailUrl:selectBestThumbnail(candidates)};
+          const {error: writeError} = await db.from("reelmind_instagram_cache").upsert({user_id:auth.user.id,url,metadata:result,expires_at:new Date(Date.now()+86400000).toISOString()});
+          if (writeError) console.error("Instagram cache write failed");
+          return respond(result,200,origin);
+        } catch (error) {
+          console.error("Metadata provider failed",provider,error instanceof Error ? error.name : "Unknown");
+        }
       }
+      const failure = {
+        success: false,
+        reason: "metadata_unavailable",
+        message: "Please enter a caption manually."
+      };
 
-      if (origin && !allowedOrigins.includes(origin)) {
-        return respond(
-          { error: "Origin not allowed" },
-          403,
-          origin
-        );
-      }
-
-      if (req.method !== "POST") {
-        return respond(
-          { error: "Method not allowed" },
-          405,
-          origin
-        );
-      }
-
-      try {
-        const body = await req.json().catch(() => null);
-        const url = normalizeInstagramUrl(body?.url);
-
-        if (!url) {
-          return respond(
-            { error: "Invalid Instagram URL" },
-            400,
-            origin
-          );
-        }
-
-        const apiKey = Deno.env.get("OPENGRAPH_API_KEY");
-
-        if (!apiKey) {
-          return respond(
-            { error: "Metadata service is not configured" },
-            500,
-            origin
-          );
-        }
-
-        // 10. Retrieve metadata from OpenGraph.io
-        const endpoint = new URL(
-          `https://opengraph.io/api/1.1/site/${encodeURIComponent(url)}`
-        );
-
-        endpoint.searchParams.set("app_id", apiKey);
-
-        const response = await fetch(endpoint, {
-          signal: AbortSignal.timeout(15000),
-        });
-
-        if (!response.ok) {
-          return respond(
-            { error: "Instagram metadata service unavailable" },
-            502,
-            origin
-          );
-        }
-
-        const data = await response.json();
-
-        const metadata = data.hybridGraph || {};
-        const openGraph = data.openGraph || {};
-        const htmlInferred = data.htmlInferred || {};
-
-        // 11. Collect available thumbnail variants
-        const thumbnailCandidates = [
-          metadata.image,
-          openGraph.image,
-          htmlInferred.image,
-
-          ...(Array.isArray(metadata.images)
-            ? metadata.images
-            : []),
-
-          ...(Array.isArray(openGraph.images)
-            ? openGraph.images
-            : []),
-
-          ...(Array.isArray(htmlInferred.images)
-            ? htmlInferred.images
-            : []),
-        ];
-
-        // Select the highest estimated quality.
-        const thumbnailUrl = selectBestThumbnail(
-          thumbnailCandidates
-        );
-
-        const rawTitle = cleanText(
-          metadata.title || openGraph.title
-        );
-
-        const description = cleanText(
-          metadata.description || openGraph.description
-        );
-
-        const siteName = cleanText(
-          metadata.site_name ||
-          metadata.siteName ||
-          openGraph.site_name
-        );
-
-        // 12. Extract the creator
-        const creatorMatch = (siteName || rawTitle).match(
-          /^([A-Za-z0-9_.]+)\s+on Instagram/i
-        );
-
-        const creator = creatorMatch?.[1] || null;
-
-        // 13. Remove unnecessary Instagram title formatting
-        const cleanedTitle = rawTitle
-          .replace(/^[\w.]+\s+on Instagram:\s*/i, "")
-          .replace(/^["“]|["”]$/g, "")
-          .trim();
-
-        const caption = description || cleanedTitle;
-
-        // 14. Reject generic metadata
-        if (
-          !caption ||
-          /^(instagram|log in|sign up|login • instagram)$/i
-            .test(caption) ||
-          /^(log in to instagram|create an account)/i
-            .test(caption)
-        ) {
-          return respond(
-            {
-              success: false,
-              reason: "metadata_unavailable",
-              message: "Please enter a caption manually.",
-            },
-            200,
-            origin
-          );
-        }
-
-        const hashtags = [
-          ...new Set(
-            caption.match(/#[\p{L}\p{N}_]+/gu) || []
-          ),
-        ].slice(0, 30);
-
-        // 15. Return structured metadata
-        return respond(
-          {
-            success: true,
-            platform: "instagram",
+      if (providerAttempted) {
+        const { error: failureCacheError } = await db
+          .from("reelmind_instagram_cache")
+          .upsert({
+            user_id: auth.user.id,
             url,
-            title: (cleanedTitle || caption).slice(0, 200),
-            description: caption.slice(0, 5000),
-            creator,
-            hashtags,
-            thumbnailUrl,
-          },
-          200,
-          origin
-        );
-      } catch (error) {
-        console.error(
-          "Instagram metadata error:",
-          error instanceof Error
-            ? error.name
-            : "Unknown"
-        );
-
-        return respond(
-          { error: "Unable to retrieve Instagram metadata" },
-          500,
-          origin
-        );
+            metadata: failure,
+            expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString()
+          }, {
+            onConflict: "user_id,url",
+            ignoreDuplicates: true
+          });
+        if (failureCacheError) {
+          console.error("Failed metadata cache write");
+        }
       }
+
+      return respond(failure, 200, origin);
+    } catch (error) {
+      console.error("Instagram metadata error",error instanceof Error ? error.name : "Unknown");
+      return respond({error:"Unable to retrieve Instagram metadata"},500,origin);
     }
-  ),
+  }),
 };

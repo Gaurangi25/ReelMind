@@ -288,9 +288,6 @@ function App() {
   const manualTopic = useRef(false);
   const instagramCaption = useRef("");
   const instagramCover = useRef(null);
-  const thumbnailQueue = useRef(new Map());
-  const thumbnailInFlight = useRef(false);
-  const [thumbnailWake, setThumbnailWake] = useState(0);
   const instagramCache = useRef(new Map());
   const [titleLoading, setTitleLoading] = useState(false);
   const titleRequest = useRef(0);
@@ -382,57 +379,8 @@ function App() {
       cancelled = true;
     };
   }, [session?.user?.id]);
-  // Refresh every existing Instagram thumbnail once, then retry periodically.
-  useEffect(() => {
-    if (!owner || !supabase) return;
-    const timer = setInterval(() => setThumbnailWake(n => n + 1), 60000);
-    return () => clearInterval(timer);
-  }, [owner]);
-  useEffect(() => {
-    if (!owner || !supabase) return;
-    let cancelled = false;
-    const keyFor = item => `reelmind.instagram.refresh.v1:${owner}:${item.id}`;
-    const read = key => {
-      if (thumbnailQueue.current.has(key)) return thumbnailQueue.current.get(key);
-      try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; }
-    };
-    const mark = (key, next) => {
-      thumbnailQueue.current.set(key, next);
-      try { localStorage.setItem(key, String(next)); } catch {}
-    };
-    const candidates = items.filter(item => item.user_id === owner && item.platform === "instagram" && read(keyFor(item)) <= Date.now());
-    if (!candidates.length) return;
-    const timer = setTimeout(async () => {
-      const item = candidates[0];
-      const key = keyFor(item);
-      if (cancelled || thumbnailInFlight.current || read(key) > Date.now()) return;
-      thumbnailInFlight.current = true;
-      // Reserve before fetching to avoid duplicate requests on rerenders.
-      mark(key, Date.now() + 30 * 60 * 1000);
-      try {
-        const {data: auth} = await supabase.auth.getSession();
-        if (cancelled || auth.session?.user.id !== owner) return;
-        const metadata = await fetchInstagramMetadata(item.url);
-        const thumbnail_url = instagramThumbnail(metadata.thumbnailUrl);
-        if (!thumbnail_url) throw new Error("Thumbnail unavailable");
-        const {data: current} = await supabase.auth.getSession();
-        if (current.session?.user.id !== owner) return;
-        const {data, error} = await supabase.from("bookmarks").update({thumbnail_url})
-          .eq("id", item.id).eq("user_id", owner).eq("url", item.url).select("id,thumbnail_url").maybeSingle();
-        if (error) throw error;
-        if (data) {
-          mark(key, Date.now() + 24 * 60 * 60 * 1000);
-          setItems(old => old.map(x => x.id === item.id && x.user_id === owner && x.url === item.url ? {...x, thumbnail_url: data.thumbnail_url} : x));
-        }
-      } catch {
-        // Keep the existing thumbnail; retry later without interrupting the UI.
-      } finally {
-        thumbnailInFlight.current = false;
-        setThumbnailWake(n => n + 1);
-      }
-    }, 2000);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [owner, items, thumbnailWake]);
+  // No background provider calls: preserve saved thumbnails and credits.
+  useEffect(() => { instagramCache.current.clear(); }, [owner]);
   const folderIds = (item) => supabase ? memberships.filter(m => m.bookmark_id === item.id).map(m => m.folder_id) : [...new Set([...(item.folder_id ? [item.folder_id] : []), ...memberships.filter(m => m.bookmark_id === item.id).map(m => m.folder_id)])];
   const activeFolder = folders.find(f => active === "folder:" + f.id);
   function openSave() { resetForm(); setFolder(activeFolder ? [activeFolder.id] : []); setModal(true); }
@@ -506,6 +454,7 @@ function App() {
     if (!modal || !session || !supabase) return;
 
     instagramCover.current = null;
+    instagramCaption.current = "";
     const requestId = ++titleRequest.current;
     const input = url.trim();
 
@@ -551,6 +500,8 @@ function App() {
               throw error;
             });
             instagramCache.current.set(key, pending);
+            const currentPending = pending;
+            setTimeout(() => { if (instagramCache.current.get(key) === currentPending) instagramCache.current.delete(key); }, 60000);
           }
           const metadata = await pending;
           fetchedTitle = metadata.title;
@@ -580,7 +531,7 @@ function App() {
 
         if (requestId === titleRequest.current) {
           setMessage(
-            isInstagram ? "Could not fetch Instagram caption. Enter a title manually and use Suggest with AI." : "Could not fetch YouTube title: " +
+            isInstagram ? (error?.message || "Instagram metadata unavailable.") + " Enter a title manually and use Suggest with AI." : "Could not fetch YouTube title: " +
             (error?.message || "Unknown error")
           );
         }

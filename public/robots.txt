@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /share
+
+Sitemap: https://reelmind-henna.vercel.app/sitemap.xml

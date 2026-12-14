@@ -145,24 +145,25 @@ function identify(url) {
 }
 
 import { inject } from "@vercel/analytics";
+if (window.location.pathname.replace(/\/+$/, "") !== "/share") {
+  inject({
+    beforeSend: (event) => {
+      const url = new URL(event.url);
 
-inject({
-  beforeSend: (event) => {
-    const url = new URL(event.url);
+      if (url.pathname.replace(/\/+$/, "") === "/share") {
+        return null;
+      }
 
-    if (url.pathname === "/share") {
-      return null;
-    }
+      url.search = "";
+      url.hash = "";
 
-    url.search = "";
-    url.hash = "";
-
-    return {
-      ...event,
-      url: url.toString(),
-    };
-  },
-});
+      return {
+        ...event,
+        url: url.toString(),
+      };
+    },
+  });
+}
 
 function suggest(title) {
   const t = title.toLowerCase();

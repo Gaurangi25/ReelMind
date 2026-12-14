@@ -121,6 +121,26 @@ function identify(url) {
   }
 }
 
+import { inject } from "@vercel/analytics";
+
+inject({
+  beforeSend: (event) => {
+    const url = new URL(event.url);
+
+    if (url.pathname === "/share") {
+      return null;
+    }
+
+    url.search = "";
+    url.hash = "";
+
+    return {
+      ...event,
+      url: url.toString(),
+    };
+  },
+});
+
 function suggest(title) {
   const t = title.toLowerCase();
   if (/certificat|credential/.test(t)) return "Technology & Career";
